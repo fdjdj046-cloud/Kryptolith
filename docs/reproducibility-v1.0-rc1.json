@@ -1,0 +1,90 @@
+{
+  "version": "1.0.0-rc.1",
+  "scope": "same host and source checkout, two initially empty target directories, Linux x86_64; not cross-host reproducibility or Windows verification",
+  "source_date_epoch": 1797724800,
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+  "gcc": "Debian 14.2.0-19",
+  "build_jobs": {
+    "a": 6,
+    "b": 4
+  },
+  "payloads": {
+    "client": {
+      "identical": true,
+      "file_count": 13,
+      "sha256_and_bytes": {
+        "bridge.py": {
+          "bytes": 6663,
+          "sha256": "dc33101961653361c40b57c37221693f8e88a667291bd271d18f34293c309788"
+        },
+        "kms_console.py": {
+          "bytes": 12210,
+          "sha256": "e35063768464c0f721717086642931c705f3f7a86cf504eb60499fe8fbfdd390"
+        },
+        "kryptolith": {
+          "bytes": 6644648,
+          "sha256": "411923ee770b22947816db13079d80a6462bac504c9573e382eb98fbea20c598"
+        },
+        "kryptolith-device": {
+          "bytes": 6772824,
+          "sha256": "2d242a20563dc9f41d01ef1d7f6609c435e4cf741918f753c239c30843d959d0"
+        },
+        "kryptolith-kms": {
+          "bytes": 6477016,
+          "sha256": "8213c07762d7ada595cdead594bc37cdbeaab86ef77e89d2223e441a175c9747"
+        },
+        "kryptolith-sign": {
+          "bytes": 6676528,
+          "sha256": "bacea6764e4785d6cb83b8292bbae4391a8a81f8b8aca35593608683d785c372"
+        },
+        "kryptolith-update": {
+          "bytes": 3357944,
+          "sha256": "e2551c14a6cd9358ceaa87dca90e3a968532ec2a4a08eb6fe425faa68632b4e4"
+        },
+        "libkryptolith_sdk.so": {
+          "bytes": 9258632,
+          "sha256": "c44bdcb8c69d440f6704e2d402f068c0628817e6fcab704809678f96d60c547b"
+        },
+        "license.txt": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "requirements.txt": {
+          "bytes": 27,
+          "sha256": "0938acd567c4cbeb32cd222667c6037498091c090810d2453ed375dfae46ca33"
+        },
+        "studio.py": {
+          "bytes": 44020,
+          "sha256": "aa518f0c15ace41115fdf2574464f2b58dbf4d09af72ee3156dd50a320e00fad"
+        },
+        "theme.py": {
+          "bytes": 4953,
+          "sha256": "b554eab2713956b1e5e01f07e75031eac0548b6fd649b0bac00df689c6fd217b"
+        },
+        "update_center.py": {
+          "bytes": 14765,
+          "sha256": "41e5bdbd9b401632a9ba2297f16b2f122ab4853a430eb18037ffd09325ea3424"
+        }
+      }
+    },
+    "server": {
+      "identical": true,
+      "file_count": 3,
+      "sha256_and_bytes": {
+        "kryptolith-server": {
+          "bytes": 8532968,
+          "sha256": "3d438c09921cf8e06f9340c328fb304bc6840d15d51e6d9b73b11b22e40ae4d1"
+        },
+        "kryptolith-update": {
+          "bytes": 3357944,
+          "sha256": "e2551c14a6cd9358ceaa87dca90e3a968532ec2a4a08eb6fe425faa68632b4e4"
+        },
+        "license.txt": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "kryptolith-hwroot"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+kryptolith-crypto = { path = "../kryptolith-crypto" }
+sha2.workspace = true
+hex.workspace = true
+zeroize.workspace = true
+tempfile.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "=0.2.192"

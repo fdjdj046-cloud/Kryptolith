@@ -1,0 +1,16 @@
+[package]
+name = "kryptolith-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+kryptolith-kms = { path = "../kryptolith-kms" }
+serde_json.workspace = true
+serde.workspace = true
+kryptolith-device = { path = "../kryptolith-device" }
+kryptolith-integrity = { path = "../kryptolith-integrity" }
+kryptolith-core = { path = "../kryptolith-core" }
+kryptolith-crypto = { path = "../kryptolith-crypto" }
+reqwest.workspace = true
+hex.workspace = true
+zeroize.workspace = true

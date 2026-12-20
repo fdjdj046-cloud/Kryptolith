@@ -1,0 +1,15 @@
+[package]
+name = "kryptolith-update"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+kryptolith-crypto = { path = "../kryptolith-crypto" }
+kryptolith-integrity = { path = "../kryptolith-integrity" }
+sha2.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+rusqlite.workspace = true

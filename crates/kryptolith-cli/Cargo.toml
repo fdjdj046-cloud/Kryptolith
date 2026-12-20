@@ -1,0 +1,22 @@
+[package]
+name = "kryptolith-cli"
+default-run = "kryptolith"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "kryptolith"
+path = "src/main.rs"
+
+[dependencies]
+kryptolith-update = { path = "../kryptolith-update" }
+kryptolith-kms = { path = "../kryptolith-kms" }
+serde_json.workspace = true
+kryptolith-device = { path = "../kryptolith-device" }
+kryptolith-integrity = { path = "../kryptolith-integrity" }
+kryptolith-core = { path = "../kryptolith-core" }
+rpassword.workspace = true
+zeroize.workspace = true
+kryptolith-protocol = { path = "../kryptolith-protocol" }
+hex.workspace = true

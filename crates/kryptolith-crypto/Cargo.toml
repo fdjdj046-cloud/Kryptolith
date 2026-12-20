@@ -1,0 +1,10 @@
+[package]
+name = "kryptolith-crypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+libsodium-sys-stable.workspace = true
+argon2.workspace = true
+zeroize.workspace = true

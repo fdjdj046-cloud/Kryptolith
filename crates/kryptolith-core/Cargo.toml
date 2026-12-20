@@ -1,0 +1,11 @@
+[package]
+name = "kryptolith-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+kryptolith-format = { path = "../kryptolith-format" }
+kryptolith-crypto = { path = "../kryptolith-crypto" }
+tempfile.workspace = true
+zeroize.workspace = true
