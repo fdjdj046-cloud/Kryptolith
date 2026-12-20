@@ -1,0 +1,210 @@
+name: Kryptolith Server Studio
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/server-studio.yml'
+permissions:
+  contents: read
+concurrency:
+  group: kryptolith-v1.0.0-server-studio
+  cancel-in-progress: false
+jobs:
+  build:
+    if: startsWith(github.event.head_commit.message, 'Publish Server Studio v1.0.0:')
+    runs-on: windows-2025
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: v1.0.0
+          path: release-source
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Confirm unchanged tag and download previously attested native client
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git -C release-source rev-parse HEAD).Trim() -ne '79c4c728bdd8084bd8de2c0afe3c11791b00dd2f') { throw 'Unexpected release tag' }
+          New-Item -ItemType Directory -Path server-work | Out-Null
+          gh release download v1.0.0 --repo $env:GITHUB_REPOSITORY --pattern Kryptolith-v1.0.0-windows-x86_64-server.zip --dir server-work
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $client = 'server-work/Kryptolith-v1.0.0-windows-x86_64-server.zip'
+          if ((Get-FileHash $client -Algorithm SHA256).Hash.ToLowerInvariant() -ne '14e996ff683c5afc2670ec9a0deb7c5f994af444f1866e3a55f397c24686a58b') { throw 'Base client hash mismatch' }
+          gh attestation verify $client --repo $env:GITHUB_REPOSITORY --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/binary-release.yml" --source-digest 0a7d4f70f691196448bcd1e101a049a354666dd5
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install locked Python runtime build dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv-desktop
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./.venv-desktop/Scripts/python.exe -m pip install --require-hashes --only-binary=:all: --ignore-installed -r apps/server-studio/requirements-windows.lock
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./.venv-desktop/Scripts/python.exe -m pip check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Collect upstream Qt 6.10.2 license texts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import base64, hashlib, json, pathlib, subprocess
+          dest=pathlib.Path("server-work/qt-licenses")
+          dest.mkdir()
+          prefix="repos/qt/qtbase/contents/LICENSES"
+          entries=json.loads(subprocess.check_output(["gh","api",prefix+"?ref=v6.10.2"]))
+          for item in entries:
+              name=item["name"]
+              if item["type"]!="file" or pathlib.Path(name).name!=name:
+                  raise ValueError("Unexpected upstream license path")
+              blob=json.loads(subprocess.check_output(["gh","api",f"{prefix}/{name}?ref=v6.10.2"]))
+              data=base64.b64decode(blob["content"])
+              assert hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()==item["sha"]
+              (dest/name).write_bytes(data)
+          assert (dest/"LGPL-3.0-only.txt").is_file()
+          print("PASS collected",len(entries),"upstream license files")
+          PY
+      - name: Generate original multi-size ICO and build frozen GUI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./.venv-desktop/Scripts/python.exe apps/server-studio/make_icon.py server-work/kryptolith.ico
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $icon = (Resolve-Path server-work/kryptolith.ico).Path
+          $gui = (Resolve-Path release-source/apps/studio-qt).Path
+          ./.venv-desktop/Scripts/python.exe -m PyInstaller --noconfirm --clean --onedir --console --noupx --name Kryptolith-Server-UI --icon "$icon" --add-data "${icon}:." --paths "$gui" --distpath server-work/frozen --workpath server-work/pyinstaller-build --specpath server-work apps/server-studio/server_studio.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build native Windows launcher with embedded icon
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          rustup toolchain install 1.100.1 --profile minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          rustup override set 1.100.1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $sdkBin = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          $rc = Get-ChildItem -Path $sdkBin -Filter rc.exe -Recurse | Where-Object { $_.Directory.Name -eq 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $rc) { throw 'Windows SDK resource compiler not found' }
+          Push-Location server-work
+          try {
+            @'
+          1 ICON "kryptolith.ico"
+          1 VERSIONINFO
+          FILEVERSION 1,0,0,0
+          PRODUCTVERSION 1,0,0,0
+          BEGIN
+            BLOCK "StringFileInfo"
+            BEGIN
+              BLOCK "040904B0"
+              BEGIN
+                VALUE "FileDescription", "Kryptolith Server Studio\0"
+                VALUE "ProductName", "Kryptolith\0"
+                VALUE "FileVersion", "1.0.0\0"
+                VALUE "ProductVersion", "1.0.0\0"
+              END
+            END
+            BLOCK "VarFileInfo"
+            BEGIN
+              VALUE "Translation", 0x409, 1200
+            END
+          END
+          '@ | Set-Content -Encoding ascii launcher.rc
+            & $rc.FullName /nologo /fo launcher.res launcher.rc
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          $res = (Resolve-Path server-work/launcher.res).Path
+          rustc --edition 2021 --target x86_64-pc-windows-msvc -C opt-level=3 -C debuginfo=0 -C strip=symbols -C link-arg=/Brepro "-C" "link-arg=$res" apps/server-studio/launcher.rs -o server-work/Kryptolith-Server.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Assemble portable desktop package
+        shell: pwsh
+        run: |
+          ./.venv-desktop/Scripts/python.exe apps/server-studio/assemble.py assemble --base server-work/Kryptolith-v1.0.0-windows-x86_64-server.zip --frozen server-work/frozen/Kryptolith-Server-UI --launcher server-work/Kryptolith-Server.exe --icon server-work/kryptolith.ico --guide docs/SERVER_STUDIO_RU.md --lock apps/server-studio/requirements-windows.lock --qt-licenses server-work/qt-licenses --stage server-work/stage
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify complete automatic setup, TLS health, token creation and unchanged keys
+        run: python apps/server-studio/test_server_studio.py server-work/stage/Kryptolith-v1.0.0-windows-x86_64-server-studio
+      - name: Package exact verified contents
+        shell: pwsh
+        run: |
+          ./.venv-desktop/Scripts/python.exe apps/server-studio/assemble.py pack --stage server-work/stage --dist server-dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Attest the desktop archive, checksum list and both executable entrypoints
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: |
+            server-dist/*
+            server-work/stage/Kryptolith-v1.0.0-windows-x86_64-server-studio/Kryptolith-Server.exe
+            server-work/stage/Kryptolith-v1.0.0-windows-x86_64-server-studio/app/Kryptolith-Server-UI.exe
+      - name: Save and verify all signed subjects
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          d=pathlib.Path("server-dist")
+          stage=pathlib.Path("server-work/stage/Kryptolith-v1.0.0-windows-x86_64-server-studio")
+          subjects=list(d.iterdir())+[stage/"Kryptolith-Server.exe",stage/"app/Kryptolith-Server-UI.exe"]
+          bundle=d/"Kryptolith-v1.0.0-windows-x86_64-server-studio.sigstore.jsonl"
+          bundle.write_text(json.dumps(json.loads(pathlib.Path(os.environ["BUNDLE_PATH"]).read_text(encoding="utf-8")),separators=(",",":"))+"\n",encoding="utf-8")
+          repo=os.environ["GITHUB_REPOSITORY"]
+          for f in subjects:
+              subprocess.run(["gh","attestation","verify",str(f),"--repo",repo,"--signer-workflow",repo+"/.github/workflows/server-studio.yml","--source-digest",os.environ["GITHUB_SHA"],"--bundle",str(bundle)],check=True)
+              print("PASS verified signed subject:",f.name,flush=True)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-server-studio
+          path: server-dist/*
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-server-studio
+          path: dist
+      - name: Reverify release tag and desktop asset signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq .object.sha)" = "79c4c728bdd8084bd8de2c0afe3c11791b00dd2f"
+          cd dist
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 3
+          sha256sum -c SHA256SUMS-server-studio.txt
+          gh attestation verify Kryptolith-v1.0.0-windows-x86_64-server-studio.zip --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/server-studio.yml" --source-digest "$GITHUB_SHA" --bundle Kryptolith-v1.0.0-windows-x86_64-server-studio.sigstore.jsonl
+      - name: Append the desktop variant without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload v1.0.0 dist/* --repo "$GITHUB_REPOSITORY"
+          gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" --json body --jq .body > original.md
+          cat >> original.md <<'NOTES'
+
+          ## Kryptolith Server Studio (автоматическая настройка)
+
+          **[Скачать Server Studio x64](https://github.com/fdjdj046-cloud/Kryptolith/releases/download/v1.0.0/Kryptolith-v1.0.0-windows-x86_64-server-studio.zip)**. Распакуйте ZIP и запустите Kryptolith-Server.exe. Выбор папки, автоматическое создание CA/TLS и vault, проверка HTTPS, запуск, остановка, создание пользовательских и KMS-токенов. Python, Qt и генерация сертификатов включены, OpenSSL отдельно устанавливать не нужно. Только loopback.
+
+          Подпись Sigstore, не Authenticode. Ядро v1.0.0, тег и предыдущие архивы сохранены. [Руководство Server Studio](https://github.com/fdjdj046-cloud/Kryptolith/blob/main/docs/SERVER_STUDIO_RU.md).
+          NOTES
+          gh release edit v1.0.0 --repo "$GITHUB_REPOSITORY" --notes-file original.md
