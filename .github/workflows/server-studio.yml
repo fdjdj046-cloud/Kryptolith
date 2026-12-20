@@ -132,6 +132,8 @@ jobs:
           ./.venv-desktop/Scripts/python.exe apps/server-studio/assemble.py assemble --base server-work/Kryptolith-v1.0.0-windows-x86_64-server.zip --frozen server-work/frozen/Kryptolith-Server-UI --launcher server-work/Kryptolith-Server.exe --icon server-work/kryptolith.ico --guide docs/SERVER_STUDIO_RU.md --lock apps/server-studio/requirements-windows.lock --qt-licenses server-work/qt-licenses --stage server-work/stage
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Verify complete automatic setup, TLS health, token creation and unchanged keys
+        env:
+          PYTHONIOENCODING: utf-8
         run: python apps/server-studio/test_server_studio.py server-work/stage/Kryptolith-v1.0.0-windows-x86_64-server-studio
       - name: Package exact verified contents
         shell: pwsh

@@ -10,6 +10,6 @@ with tempfile.TemporaryDirectory() as d:
     logs=list((Path(d)/"Kryptolith"/"logs").glob("*.log"))
     assert len(logs)==1
     log=logs[0].read_text(encoding="utf-8",errors="replace")
-    print(log)
+    print(log.encode("ascii", "backslashreplace").decode("ascii"))
     assert p.returncode==0 and "PASS setup, TLS 1.3 health, user and KMS provisioning, restart identity/key unchanged" in log
     print("PASS standalone Server Studio full local initialization, TLS and token workflow")
