@@ -1,4 +1,4 @@
-"""Kryptolith KMS Console, local TLS lab. Requires trusted v1.0 RC1 SDK."""
+"""Kryptolith KMS Console, local TLS lab. Requires trusted v1.0 SDK."""
 from __future__ import annotations
 import argparse
 import ctypes as C
@@ -64,11 +64,11 @@ def stamp(value):
 class Console(QMainWindow):
     def __init__(self,bridge):
         super().__init__();self.bridge=bridge;self.worker=None;self.role=None;self.version=None
-        self.setWindowTitle("Kryptolith | KMS Console v1.0 RC1");self.resize(1000,710);self.setMinimumSize(820,620)
+        self.setWindowTitle("Kryptolith | KMS Console v1.0");self.resize(1000,710);self.setMinimumSize(820,620)
         root=QWidget();root.setObjectName("Root");self.setCentralWidget(root)
         layout=QVBoxLayout(root);layout.setContentsMargins(26,22,26,22);layout.setSpacing(14)
         top=QHBoxLayout();top.addWidget(label("KRYPTOLITH   /   KMS","Brand"));top.addStretch()
-        top.addWidget(label("v1.0 RC1  ·  Local TLS","Badge"));layout.addLayout(top)
+        top.addWidget(label("v1.0  ·  Local TLS","Badge"));layout.addLayout(top)
         layout.addWidget(label("Управление ключами","Title"))
         card=QFrame();card.setObjectName("Card");form=QGridLayout(card);form.setContentsMargins(17,15,17,15);form.setSpacing(9)
         self.url=QLineEdit("https://127.0.0.1:8443");self.ca=QLineEdit();self.ca.setPlaceholderText("Доверенный CA (.pem)")

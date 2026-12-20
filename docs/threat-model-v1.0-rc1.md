@@ -1,6 +1,6 @@
-# Kryptolith — threat model, 1.0.0-rc.1
+# Kryptolith — threat model, 1.0.0
 
-**Status: experimental release candidate; no production authorization.**
+**Status: experimental research release; no production authorization.**
 This is an open-source local research tool for voluntary, individually selected
 files, not a document DRM guarantee or protection against a hostile host.
 Assume algorithms, code, binary formats and all protocol details are public.
@@ -42,7 +42,7 @@ the model. The same applies to a malicious or replaced Qt bridge or SDK.
   sequence/version checks, independently authenticated initial trust roots,
   staging and verified staging state; **no** execution.
 - Non-malicious file corruption, invalid SQL relations or missing/oversized
-  backup are expected error cases. RC1 checks SQLite quick_check and foreign keys
+  backup are expected error cases. The release checks SQLite quick_check and foreign keys
   during vault open, migration and backup/restore. Key verification/audit
   validation is separate. This does not authenticate arbitrary authorization
   rows nor repair a damaged vault.
@@ -53,7 +53,7 @@ the model. The same applies to a malicious or replaced Qt bridge or SDK.
   A crash may leave temporary plaintext or partially created destinations;
   no claim of secure deletion, power-loss atomicity across files or protected swap.
 - Password/KDF buffers, raw secrets and native stream state are wiped best effort.
-  RC1 explicitly owns and wipes Argon2's 64 MiB block array, avoids a duplicate
+  The release explicitly owns and wipes Argon2's 64 MiB block array, avoids a duplicate
   plaintext read buffer, and retains existing zeroize handling. Rust moves,
   compiler/native stack copies, SQLite/TLS/Python/Qt buffers, operating system
   file caches and process dumps are not proven wiped.
@@ -71,11 +71,11 @@ disclosed DEKs, or complete memory isolation is promised.
 
 ## Release gate
 
-Before a stable version: independent cryptographic and FFI audit; real TPM/HSM
+Before production-grade use: independent cryptographic and FFI audit; real TPM/HSM
 and Windows device verification; CI on clean Windows and Linux; verify full
 binary/Python/native SBOM and current advisory results; prolonged coverage-guided
 fuzzing under sanitizers; test crash/recovery and realistic load; document and
-review authorization/rollback assumptions. RC1 stays a local-only lab until
+review authorization/rollback assumptions. Kryptolith stays a local-only lab until
 these gates are met. See TEST_REPORT.md for evidence and outstanding checks.
 
 ## References

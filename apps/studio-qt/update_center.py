@@ -1,4 +1,4 @@
-"""Kryptolith Update Center v1.0 RC1. No download, installation or execution."""
+"""Kryptolith Update Center v1.0. No download, installation or execution."""
 from __future__ import annotations
 import argparse
 import ctypes as C
@@ -58,7 +58,7 @@ def table(headers):
 class UpdateCenter(QMainWindow):
     def __init__(self,bridge):
         super().__init__();self.bridge=bridge;self.worker=None;self.checked=False;self.fields={}
-        self.setWindowTitle("Kryptolith | Update Center v1.0 RC1");self.resize(1150,770);self.setMinimumSize(950,690)
+        self.setWindowTitle("Kryptolith | Update Center v1.0");self.resize(1150,770);self.setMinimumSize(950,690)
         root=QWidget();root.setObjectName("Root");self.setCentralWidget(root)
         layout=QVBoxLayout(root);layout.setContentsMargins(24,22,24,20);layout.setSpacing(13)
         header=QHBoxLayout();header.addWidget(label("KRYPTOLITH   /   UPDATE","Brand"));header.addStretch();header.addWidget(label("Подписи 2 из 3","Badge"));layout.addLayout(header)

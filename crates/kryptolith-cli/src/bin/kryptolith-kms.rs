@@ -5,7 +5,7 @@ use zeroize::Zeroizing;
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let a: Vec<_> = std::env::args().skip(1).collect();
     if a.is_empty() || a[0] == "--help" {
-        println!("Kryptolith KMS 1.0.0-rc.1\n  status <https-origin> <ca.pem>\n  audit <https-origin> <ca.pem>\n  rotate <https-origin> <ca.pem> <expected-version>\nAdmin token requested interactively. On timeout, check status before retry.");
+        println!("Kryptolith KMS 1.0.0\n  status <https-origin> <ca.pem>\n  audit <https-origin> <ca.pem>\n  rotate <https-origin> <ca.pem> <expected-version>\nAdmin token requested interactively. On timeout, check status before retry.");
         return Ok(());
     }
     if !matches!(

@@ -1,4 +1,4 @@
-"""Kryptolith Studio v1.0 RC1: native Qt Widgets GUI; all cryptography via Rust SDK."""
+"""Kryptolith Studio v1.0: native Qt Widgets GUI; all cryptography via Rust SDK."""
 from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
@@ -117,7 +117,7 @@ class Studio(QMainWindow):
         super().__init__()
         self.bridge=bridge;self.job=None;self.job_name="";self.job_operation=0
         apply_palette(QApplication.instance())
-        self.setWindowTitle("Kryptolith Studio 1.0.0-rc.1")
+        self.setWindowTitle("Kryptolith Studio 1.0.0")
         self.resize(1120,790);self.setMinimumSize(940,720)
         self.setStyleSheet(STYLE)
         root=QWidget();root.setObjectName("Root");self.setCentralWidget(root)
@@ -127,7 +127,7 @@ class Studio(QMainWindow):
         brand=QHBoxLayout();brand.setSpacing(10)
         mark=label("K","BrandMark");mark.setFixedSize(40,40);mark.setAlignment(Qt.AlignmentFlag.AlignCenter)
         brand.addWidget(mark)
-        brandtext=QVBoxLayout();brandtext.setSpacing(1);brandtext.addWidget(label("KRYPTOLITH","Brand"));brandtext.addWidget(label("Studio  /  v1.0.0-rc.1","Muted"));brand.addLayout(brandtext)
+        brandtext=QVBoxLayout();brandtext.setSpacing(1);brandtext.addWidget(label("KRYPTOLITH","Brand"));brandtext.addWidget(label("Studio  /  v1.0.0","Muted"));brand.addLayout(brandtext)
         left.addLayout(brand)
         left.addSpacing(24)
         self.nav=QButtonGroup(self);self.nav.setExclusive(True)

@@ -8,7 +8,7 @@ fn secret(prompt: &str) -> io::Result<Zeroizing<String>> {
 }
 fn usage() {
     println!(
-        "Kryptolith Sign 1.0.0-rc.1
+        "Kryptolith Sign 1.0.0
   keygen <new-key.kkey>
   public <key.kkey> <new-public.kpub>
   sign <file> <key.kkey> <new-manifest.ksig>

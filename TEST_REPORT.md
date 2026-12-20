@@ -1,3 +1,24 @@
+# Kryptolith 1.0.0 — Verification report
+
+## Release gate
+
+The RC1 evidence below is historical; it does not certify the revised dependency set. For the 1.0.0 source, review the [GitHub Actions runs](https://github.com/fdjdj046-cloud/Kryptolith/actions) for the exact release commit. Publication is conditioned on successful Windows/Linux unit tests and release builds, Linux integration smoke tests, same-host reproducibility comparison, and RustSec audit. Physical hardware, Windows GUI and independent review remain outstanding.
+
+
+### Executed locally against 1.0.0
+
+| Check | Result |
+|---|---|
+| cargo fmt --all -- --check | PASS |
+| cargo test --locked --offline --workspace -- --nocapture | 40 passed, 0 failed |
+| Deterministic parser mutation corpus | 65,548 cases |
+| CycloneDX lockfile inventory / exact repeat check | PASS, 221 components |
+| Cargo archive checksum verification | 208/208 registry packages matched, 0 missing |
+
+Dependencies updated to libsodium-sys-stable 1.24.8, zip 9.10.0, rusqlite 0.41.1, libsqlite3-sys 0.39.1 and zeroize 1.9.2; rustls-pemfile replaced with rustls-pki-types 1.16.0. These version changes address the reported RC1 audit failures but do not by themselves establish current advisory status; that is checked by CI.
+
+---
+
 # Kryptolith 1.0.0-rc.1 — Verification report
 Date: 2026-12-20. Experimental release candidate, not an independent security audit.
 

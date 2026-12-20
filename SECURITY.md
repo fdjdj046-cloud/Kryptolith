@@ -70,7 +70,7 @@ Protected DB verifier rejects raw-source fallback. Two-share backups use
 test recovery. Physical hardware and Windows root backend are not verified.
 See docs/hardware-root-v1.md and TEST_REPORT.md.
 
-## 1.0.0-rc.1 verification boundary
+## 1.0.0 verification boundary
 Review docs/threat-model-v1.0-rc1.md and TEST_REPORT.md. Explicit zeroizing
 Argon2 work memory and eliminating a plaintext read buffer reduce residual
 data; do not defend against memory extraction, swap, snapshots or compromised

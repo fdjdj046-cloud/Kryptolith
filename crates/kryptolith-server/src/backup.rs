@@ -78,7 +78,7 @@ pub fn backup_vault_source(
         return Err("Backup destination already exists".into());
     }
     let root = source.load()?;
-    let snap = snapshot(db)?;
+    let mut snap = snapshot(db)?;
     let meta = validate_snapshot(&snap, &root)?;
     root::check_source(&meta, source.binding())?;
     let data = snap.serialize(MAIN_DB)?;
@@ -251,7 +251,7 @@ fn restore_impl(
     if let Some(provider) = protector {
         // Never publish plaintext root for hardware recovery, even temporarily.
         kryptolith_hwroot::protect(&root, provider, &new_dir.join("vault.kroot"))?;
-        let snapshot = writable
+        let mut snapshot = writable
             .take()
             .ok_or("Missing writable recovery snapshot")?;
         let data = snapshot.serialize(MAIN_DB)?;

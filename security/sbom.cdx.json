@@ -6,8 +6,8 @@
     "component": {
       "type": "application",
       "name": "Kryptolith",
-      "version": "1.0.0-rc.1",
-      "bom-ref": "kryptolith:1.0.0-rc.1"
+      "version": "1.0.0",
+      "bom-ref": "kryptolith:1.0.0"
     },
     "properties": [
       {
@@ -16,7 +16,7 @@
       },
       {
         "name": "kryptolith:cargo-lock-sha256",
-        "value": "84ec7ac78dcca5f4021876cefc5338f24d030f1be0aca4db4813f716cce87d0e"
+        "value": "49dcc88f3c64d4acbbbb57ff25f6b5093deb5d20d22ba0d5b9aac761ef462b1c"
       },
       {
         "name": "kryptolith:limitations",
@@ -295,6 +295,19 @@
         {
           "alg": "SHA-256",
           "content": "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/constant_time_eq@0.6.2",
+      "name": "constant_time_eq",
+      "version": "0.6.2",
+      "purl": "pkg:cargo/constant_time_eq@0.6.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7"
         }
       ]
     },
@@ -716,14 +729,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/hashlink@0.11.1",
+      "bom-ref": "pkg:cargo/hashlink@0.12.3",
       "name": "hashlink",
-      "version": "0.11.1",
-      "purl": "pkg:cargo/hashlink@0.11.1",
+      "version": "0.12.3",
+      "purl": "pkg:cargo/hashlink@0.12.3",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "824e001ac4f3012dd16a264bec811403a67ca9deb6c102fc5049b32c4574b35f"
+          "content": "8fe4badf6aa94b0c8888a01da97c6c5b5757556ca683880f3bc77ff3ca3d2aae"
         }
       ]
     },
@@ -1015,87 +1028,87 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-cli@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-cli@1.0.0",
       "name": "kryptolith-cli",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-cli@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-cli@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-core@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-core@1.0.0",
       "name": "kryptolith-core",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-core@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-core@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-crypto@1.0.0",
       "name": "kryptolith-crypto",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-crypto@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-crypto@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-device@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-device@1.0.0",
       "name": "kryptolith-device",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-device@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-device@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-format@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-format@1.0.0",
       "name": "kryptolith-format",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-format@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-format@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-hwroot@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-hwroot@1.0.0",
       "name": "kryptolith-hwroot",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-hwroot@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-hwroot@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-integrity@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-integrity@1.0.0",
       "name": "kryptolith-integrity",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-integrity@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-integrity@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-kms@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-kms@1.0.0",
       "name": "kryptolith-kms",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-kms@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-kms@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-protocol@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-protocol@1.0.0",
       "name": "kryptolith-protocol",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-protocol@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-protocol@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-sdk@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-sdk@1.0.0",
       "name": "kryptolith-sdk",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-sdk@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-sdk@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-server@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-server@1.0.0",
       "name": "kryptolith-server",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-server@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-server@1.0.0"
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/kryptolith-update@1.0.0-rc.1",
+      "bom-ref": "pkg:cargo/kryptolith-update@1.0.0",
       "name": "kryptolith-update",
-      "version": "1.0.0-rc.1",
-      "purl": "pkg:cargo/kryptolith-update@1.0.0-rc.1"
+      "version": "1.0.0",
+      "purl": "pkg:cargo/kryptolith-update@1.0.0"
     },
     {
       "type": "library",
@@ -1138,27 +1151,27 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/libsodium-sys-stable@1.24.0",
+      "bom-ref": "pkg:cargo/libsodium-sys-stable@1.24.8",
       "name": "libsodium-sys-stable",
-      "version": "1.24.0",
-      "purl": "pkg:cargo/libsodium-sys-stable@1.24.0",
+      "version": "1.24.8",
+      "purl": "pkg:cargo/libsodium-sys-stable@1.24.8",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "72b04bf6da2c98b727af37ab62cb505f4d751b975b034a9b9ad491d333b0564e"
+          "content": "dcc12c056289a16c3f71606d95ac8b76d7267b2be069dbd1949ec3ca72a520b2"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/libsqlite3-sys@0.36.0",
+      "bom-ref": "pkg:cargo/libsqlite3-sys@0.39.1",
       "name": "libsqlite3-sys",
-      "version": "0.36.0",
-      "purl": "pkg:cargo/libsqlite3-sys@0.36.0",
+      "version": "0.39.1",
+      "purl": "pkg:cargo/libsqlite3-sys@0.39.1",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "95b4103cffefa72eb8428cb6b47d6627161e51c2739fc5e3b734584157bc642a"
+          "content": "14a5f01b87b92705d07b433c06f96cbc764637d81a0bffb5734ce17cf0f9a2b3"
         }
       ]
     },
@@ -1255,14 +1268,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/minisign-verify@0.2.5",
+      "bom-ref": "pkg:cargo/minisign-verify@0.3.2",
       "name": "minisign-verify",
-      "version": "0.2.5",
-      "purl": "pkg:cargo/minisign-verify@0.2.5",
+      "version": "0.3.2",
+      "purl": "pkg:cargo/minisign-verify@0.3.2",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "22f9645cb765ea72b8111f36c522475d2daa0d22c957a9826437e97534bc4e9e"
+          "content": "beec7eed7f5c4e28fcd0d431e33deda1cc005573e05cf652d00039e7a8877075"
         }
       ]
     },
@@ -1276,6 +1289,19 @@
         {
           "alg": "SHA-256",
           "content": "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/nix@0.32.0",
+      "name": "nix",
+      "version": "0.32.0",
+      "purl": "pkg:cargo/nix@0.32.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc"
         }
       ]
     },
@@ -1580,14 +1606,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/rusqlite@0.38.0",
+      "bom-ref": "pkg:cargo/rusqlite@0.41.1",
       "name": "rusqlite",
-      "version": "0.38.0",
-      "purl": "pkg:cargo/rusqlite@0.38.0",
+      "version": "0.41.1",
+      "purl": "pkg:cargo/rusqlite@0.41.1",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f1c93dd1c9683b438c392c492109cb702b8090b2bfc8fed6f6e4eb4523f17af3"
+          "content": "da9bba6f3506135e120a6586df05be18b48d18896600646a4bec8f993d91a594"
         }
       ]
     },
@@ -1614,19 +1640,6 @@
         {
           "alg": "SHA-256",
           "content": "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/rustls-pemfile@2.2.0",
-      "name": "rustls-pemfile",
-      "version": "2.2.0",
-      "purl": "pkg:cargo/rustls-pemfile@2.2.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "dce314e5fee3f39953d46bb63bb8a46d40c2f8fb7cc5a3b6cab2bde9721d6e50"
         }
       ]
     },
@@ -1892,6 +1905,19 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/syn@2.0.119",
+      "name": "syn",
+      "version": "2.0.119",
+      "purl": "pkg:cargo/syn@2.0.119",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/syn@3.0.10",
       "name": "syn",
       "version": "3.0.10",
@@ -2152,14 +2178,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/typed-path@0.12.4",
+      "bom-ref": "pkg:cargo/typed-path@0.13.0",
       "name": "typed-path",
-      "version": "0.12.4",
-      "purl": "pkg:cargo/typed-path@0.12.4",
+      "version": "0.13.0",
+      "purl": "pkg:cargo/typed-path@0.13.0",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "54ec2755506471f54baf5e4bb5499d8e510cc1caf271270e778a736bd2d7336c"
+          "content": "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
         }
       ]
     },
@@ -2672,14 +2698,27 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zeroize@1.8.2",
+      "bom-ref": "pkg:cargo/zeroize@1.9.2",
       "name": "zeroize",
-      "version": "1.8.2",
-      "purl": "pkg:cargo/zeroize@1.8.2",
+      "version": "1.9.2",
+      "purl": "pkg:cargo/zeroize@1.9.2",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b97154e67e32c85465826e8bcc1c59429aaaf107c1e4a9e53c8d8ccd5eff88d0"
+          "content": "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/zeroize_derive@1.5.0",
+      "name": "zeroize_derive",
+      "version": "1.5.0",
+      "purl": "pkg:cargo/zeroize_derive@1.5.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328"
         }
       ]
     },
@@ -2724,14 +2763,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zip@8.6.0",
+      "bom-ref": "pkg:cargo/zip@9.10.0",
       "name": "zip",
-      "version": "8.6.0",
-      "purl": "pkg:cargo/zip@8.6.0",
+      "version": "9.10.0",
+      "purl": "pkg:cargo/zip@9.10.0",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2d04a6b5381502aa6087c94c669499eb1602eb9c5e8198e534de571f7154809b"
+          "content": "9fffaf455379727f22cc7e9c3cbb53957829e61d7d92d8462d626e7f9114d304"
         }
       ]
     },
@@ -2784,20 +2823,20 @@
   ],
   "dependencies": [
     {
-      "ref": "kryptolith:1.0.0-rc.1",
+      "ref": "kryptolith:1.0.0",
       "dependsOn": [
-        "pkg:cargo/kryptolith-cli@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-core@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-device@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-format@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-hwroot@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-integrity@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-kms@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-protocol@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-sdk@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-server@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-update@1.0.0-rc.1",
+        "pkg:cargo/kryptolith-cli@1.0.0",
+        "pkg:cargo/kryptolith-core@1.0.0",
+        "pkg:cargo/kryptolith-crypto@1.0.0",
+        "pkg:cargo/kryptolith-device@1.0.0",
+        "pkg:cargo/kryptolith-format@1.0.0",
+        "pkg:cargo/kryptolith-hwroot@1.0.0",
+        "pkg:cargo/kryptolith-integrity@1.0.0",
+        "pkg:cargo/kryptolith-kms@1.0.0",
+        "pkg:cargo/kryptolith-protocol@1.0.0",
+        "pkg:cargo/kryptolith-sdk@1.0.0",
+        "pkg:cargo/kryptolith-server@1.0.0",
+        "pkg:cargo/kryptolith-update@1.0.0",
         "pkg:pypi/pyside6-essentials@6.10.2"
       ]
     },
@@ -2822,7 +2861,7 @@
         "pkg:cargo/blake2@0.10.6",
         "pkg:cargo/cpufeatures@0.2.17",
         "pkg:cargo/password-hash@0.5.0",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
@@ -2955,6 +2994,12 @@
         "pkg:cargo/cfg-if@1.0.5",
         "pkg:cargo/cpufeatures@0.3.2",
         "pkg:cargo/rand_core@0.10.1"
+      ]
+    },
+    {
+      "ref": "pkg:cargo/constant_time_eq@0.6.2",
+      "dependsOn": [
+        "pkg:cargo/rustversion@1.0.23"
       ]
     },
     {
@@ -3156,12 +3201,14 @@
     },
     {
       "ref": "pkg:cargo/hashbrown@0.17.2",
-      "dependsOn": []
+      "dependsOn": [
+        "pkg:cargo/foldhash@0.2.0"
+      ]
     },
     {
-      "ref": "pkg:cargo/hashlink@0.11.1",
+      "ref": "pkg:cargo/hashlink@0.12.3",
       "dependsOn": [
-        "pkg:cargo/hashbrown@0.16.1"
+        "pkg:cargo/hashbrown@0.17.2"
       ]
     },
     {
@@ -3357,41 +3404,41 @@
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-cli@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-cli@1.0.0",
       "dependsOn": [
         "pkg:cargo/hex@0.4.3",
-        "pkg:cargo/kryptolith-core@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-device@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-integrity@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-kms@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-protocol@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-update@1.0.0-rc.1",
+        "pkg:cargo/kryptolith-core@1.0.0",
+        "pkg:cargo/kryptolith-device@1.0.0",
+        "pkg:cargo/kryptolith-integrity@1.0.0",
+        "pkg:cargo/kryptolith-kms@1.0.0",
+        "pkg:cargo/kryptolith-protocol@1.0.0",
+        "pkg:cargo/kryptolith-update@1.0.0",
         "pkg:cargo/rpassword@7.5.4",
         "pkg:cargo/serde_json@1.0.157",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-core@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-core@1.0.0",
       "dependsOn": [
-        "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-format@1.0.0-rc.1",
+        "pkg:cargo/kryptolith-crypto@1.0.0",
+        "pkg:cargo/kryptolith-format@1.0.0",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-crypto@1.0.0",
       "dependsOn": [
         "pkg:cargo/argon2@0.5.3",
-        "pkg:cargo/libsodium-sys-stable@1.24.0",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/libsodium-sys-stable@1.24.8",
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-device@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-device@1.0.0",
       "dependsOn": [
-        "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
+        "pkg:cargo/kryptolith-crypto@1.0.0",
         "pkg:cargo/ring@0.17.14",
         "pkg:cargo/sha2@0.10.9",
         "pkg:cargo/tempfile@3.27.0",
@@ -3399,98 +3446,98 @@
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-format@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-format@1.0.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:cargo/kryptolith-hwroot@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-hwroot@1.0.0",
       "dependsOn": [
         "pkg:cargo/hex@0.4.3",
-        "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
+        "pkg:cargo/kryptolith-crypto@1.0.0",
         "pkg:cargo/libc@0.2.192",
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/sha2@0.10.9",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-integrity@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-integrity@1.0.0",
       "dependsOn": [
-        "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-device@1.0.0-rc.1",
+        "pkg:cargo/kryptolith-crypto@1.0.0",
+        "pkg:cargo/kryptolith-device@1.0.0",
         "pkg:cargo/sha2@0.10.9",
         "pkg:cargo/tempfile@3.27.0"
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-kms@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-kms@1.0.0",
       "dependsOn": [
         "pkg:cargo/serde@1.0.230"
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-protocol@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-protocol@1.0.0",
       "dependsOn": [
         "pkg:cargo/hex@0.4.3",
-        "pkg:cargo/kryptolith-core@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-device@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-integrity@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-kms@1.0.0-rc.1",
+        "pkg:cargo/kryptolith-core@1.0.0",
+        "pkg:cargo/kryptolith-crypto@1.0.0",
+        "pkg:cargo/kryptolith-device@1.0.0",
+        "pkg:cargo/kryptolith-integrity@1.0.0",
+        "pkg:cargo/kryptolith-kms@1.0.0",
         "pkg:cargo/reqwest@0.12.28",
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_json@1.0.157",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-sdk@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-sdk@1.0.0",
       "dependsOn": [
         "pkg:cargo/hex@0.4.3",
-        "pkg:cargo/kryptolith-core@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-device@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-integrity@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-kms@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-protocol@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-update@1.0.0-rc.1",
+        "pkg:cargo/kryptolith-core@1.0.0",
+        "pkg:cargo/kryptolith-device@1.0.0",
+        "pkg:cargo/kryptolith-integrity@1.0.0",
+        "pkg:cargo/kryptolith-kms@1.0.0",
+        "pkg:cargo/kryptolith-protocol@1.0.0",
+        "pkg:cargo/kryptolith-update@1.0.0",
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-server@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-server@1.0.0",
       "dependsOn": [
         "pkg:cargo/axum-server@0.8.0",
         "pkg:cargo/axum@0.8.9",
         "pkg:cargo/hex@0.4.3",
-        "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-device@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-hwroot@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-integrity@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-kms@1.0.0-rc.1",
+        "pkg:cargo/kryptolith-crypto@1.0.0",
+        "pkg:cargo/kryptolith-device@1.0.0",
+        "pkg:cargo/kryptolith-hwroot@1.0.0",
+        "pkg:cargo/kryptolith-integrity@1.0.0",
+        "pkg:cargo/kryptolith-kms@1.0.0",
         "pkg:cargo/ring@0.17.14",
         "pkg:cargo/rpassword@7.5.4",
-        "pkg:cargo/rusqlite@0.38.0",
-        "pkg:cargo/rustls-pemfile@2.2.0",
+        "pkg:cargo/rusqlite@0.41.1",
+        "pkg:cargo/rustls-pki-types@1.16.0",
         "pkg:cargo/rustls@0.23.49",
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/sha2@0.10.9",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/tokio@1.54.2",
         "pkg:cargo/tower@0.5.3",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
-      "ref": "pkg:cargo/kryptolith-update@1.0.0-rc.1",
+      "ref": "pkg:cargo/kryptolith-update@1.0.0",
       "dependsOn": [
         "pkg:cargo/hex@0.4.3",
-        "pkg:cargo/kryptolith-crypto@1.0.0-rc.1",
-        "pkg:cargo/kryptolith-integrity@1.0.0-rc.1",
-        "pkg:cargo/rusqlite@0.38.0",
+        "pkg:cargo/kryptolith-crypto@1.0.0",
+        "pkg:cargo/kryptolith-integrity@1.0.0",
+        "pkg:cargo/rusqlite@0.41.1",
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/sha2@0.10.9",
@@ -3520,21 +3567,21 @@
       ]
     },
     {
-      "ref": "pkg:cargo/libsodium-sys-stable@1.24.0",
+      "ref": "pkg:cargo/libsodium-sys-stable@1.24.8",
       "dependsOn": [
         "pkg:cargo/cc@1.15.0",
         "pkg:cargo/libc@0.2.192",
         "pkg:cargo/libflate@2.3.3",
-        "pkg:cargo/minisign-verify@0.2.5",
+        "pkg:cargo/minisign-verify@0.3.2",
         "pkg:cargo/pkg-config@0.3.34",
         "pkg:cargo/tar@0.4.47",
         "pkg:cargo/ureq@3.6.0",
         "pkg:cargo/vcpkg@0.2.15",
-        "pkg:cargo/zip@8.6.0"
+        "pkg:cargo/zip@9.10.0"
       ]
     },
     {
-      "ref": "pkg:cargo/libsqlite3-sys@0.36.0",
+      "ref": "pkg:cargo/libsqlite3-sys@0.39.1",
       "dependsOn": [
         "pkg:cargo/cc@1.15.0",
         "pkg:cargo/pkg-config@0.3.34",
@@ -3570,7 +3617,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:cargo/minisign-verify@0.2.5",
+      "ref": "pkg:cargo/minisign-verify@0.3.2",
       "dependsOn": []
     },
     {
@@ -3579,6 +3626,15 @@
         "pkg:cargo/libc@0.2.192",
         "pkg:cargo/wasi@0.11.1+wasi-snapshot-preview1",
         "pkg:cargo/windows-sys@0.61.2"
+      ]
+    },
+    {
+      "ref": "pkg:cargo/nix@0.32.0",
+      "dependsOn": [
+        "pkg:cargo/bitflags@2.13.2",
+        "pkg:cargo/cfg-if@1.0.5",
+        "pkg:cargo/cfg_aliases@0.2.2",
+        "pkg:cargo/libc@0.2.192"
       ]
     },
     {
@@ -3777,13 +3833,13 @@
       ]
     },
     {
-      "ref": "pkg:cargo/rusqlite@0.38.0",
+      "ref": "pkg:cargo/rusqlite@0.41.1",
       "dependsOn": [
         "pkg:cargo/bitflags@2.13.2",
         "pkg:cargo/fallible-iterator@0.3.0",
         "pkg:cargo/fallible-streaming-iterator@0.1.9",
-        "pkg:cargo/hashlink@0.11.1",
-        "pkg:cargo/libsqlite3-sys@0.36.0",
+        "pkg:cargo/hashlink@0.12.3",
+        "pkg:cargo/libsqlite3-sys@0.39.1",
         "pkg:cargo/smallvec@1.16.7",
         "pkg:cargo/sqlite-wasm-rs@0.5.5"
       ]
@@ -3803,16 +3859,10 @@
       ]
     },
     {
-      "ref": "pkg:cargo/rustls-pemfile@2.2.0",
-      "dependsOn": [
-        "pkg:cargo/rustls-pki-types@1.16.0"
-      ]
-    },
-    {
       "ref": "pkg:cargo/rustls-pki-types@1.16.0",
       "dependsOn": [
         "pkg:cargo/web-time@1.1.0",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
@@ -3831,7 +3881,7 @@
         "pkg:cargo/rustls-pki-types@1.16.0",
         "pkg:cargo/rustls-webpki@0.103.17",
         "pkg:cargo/subtle@2.6.1",
-        "pkg:cargo/zeroize@1.8.2"
+        "pkg:cargo/zeroize@1.9.2"
       ]
     },
     {
@@ -3937,6 +3987,14 @@
     {
       "ref": "pkg:cargo/subtle@2.6.1",
       "dependsOn": []
+    },
+    {
+      "ref": "pkg:cargo/syn@2.0.119",
+      "dependsOn": [
+        "pkg:cargo/proc-macro2@1.0.107",
+        "pkg:cargo/quote@1.0.47",
+        "pkg:cargo/unicode-ident@1.0.27"
+      ]
     },
     {
       "ref": "pkg:cargo/syn@3.0.10",
@@ -4094,7 +4152,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:cargo/typed-path@0.12.4",
+      "ref": "pkg:cargo/typed-path@0.13.0",
       "dependsOn": []
     },
     {
@@ -4334,8 +4392,18 @@
       ]
     },
     {
-      "ref": "pkg:cargo/zeroize@1.8.2",
-      "dependsOn": []
+      "ref": "pkg:cargo/zeroize@1.9.2",
+      "dependsOn": [
+        "pkg:cargo/zeroize_derive@1.5.0"
+      ]
+    },
+    {
+      "ref": "pkg:cargo/zeroize_derive@1.5.0",
+      "dependsOn": [
+        "pkg:cargo/proc-macro2@1.0.107",
+        "pkg:cargo/quote@1.0.47",
+        "pkg:cargo/syn@2.0.119"
+      ]
     },
     {
       "ref": "pkg:cargo/zerotrie@0.2.5",
@@ -4362,13 +4430,19 @@
       ]
     },
     {
-      "ref": "pkg:cargo/zip@8.6.0",
+      "ref": "pkg:cargo/zip@9.10.0",
       "dependsOn": [
+        "pkg:cargo/constant_time_eq@0.6.2",
         "pkg:cargo/crc32fast@1.5.6",
         "pkg:cargo/flate2@1.1.11",
+        "pkg:cargo/getrandom@0.4.4",
         "pkg:cargo/indexmap@2.15.0",
+        "pkg:cargo/libc@0.2.192",
         "pkg:cargo/memchr@2.8.4",
-        "pkg:cargo/typed-path@0.12.4",
+        "pkg:cargo/nix@0.32.0",
+        "pkg:cargo/typed-path@0.13.0",
+        "pkg:cargo/windows-sys@0.61.2",
+        "pkg:cargo/zeroize@1.9.2",
         "pkg:cargo/zopfli@0.8.4"
       ]
     },

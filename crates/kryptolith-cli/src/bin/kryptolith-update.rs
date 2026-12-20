@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use zeroize::Zeroizing;
 fn usage() {
     println!(
-        "Kryptolith Update 1.0.0-rc.1 — explicit local verification and staging
+        "Kryptolith Update 1.0.0 — explicit local verification and staging
   keygen <new-key.krelkey>
   public <key.krelkey> <new-public.krelpub>
   fingerprint <public.krelpub>

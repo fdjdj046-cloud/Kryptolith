@@ -1,16 +1,12 @@
-# RC1 building, reproducing, and reviewing
+# 1.0.0 building, reproducing, and reviewing
 
-The project version is SemVer 1.0.0-rc.1; the existing signed update wire
-manifest accepts numeric versions only. It is not changed to accept RC labels.
-Do not sign/promote RC1 as stable 1.0.0; use a separate experimental trust state
-for numeric synthetic update fixtures. This repository publishes source, not a
-trusted signed production release or automatic installer.
+The project version is 1.0.0, an experimental research release. The signed update wire manifest accepts numeric versions only. Use separate experimental trust for synthetic update fixtures. The GitHub release publishes source, not a threshold-signed production update or installer.
 
 ## Quick validation
 
 Rust 1.100.1, Cargo.lock, Python 3.11+ (SBOM helper) and a C build toolchain.
 On Linux, Qt smoke tests need PySide6 Essentials, pexpect, OpenSSL and the
-p11-kit C header. Windows builds require the MSVC Rust/C toolchain. The root
+p11-kit C header, libegl1, libgl1, libxkbcommon0, libxcb-cursor0 and libdbus-1-3 on Ubuntu. Windows builds require the MSVC Rust/C toolchain. The root
 hardware backend remains Linux-only.
 
 ```sh
@@ -45,7 +41,7 @@ argument windows. The MSVC build enables reproducibility-oriented linking.
 This is a recipe, not evidence that all compilers, native libraries or Windows
 versions produce identical outputs. A mismatch fails comparison and requires
 investigation; do not normalize it away. CI has independent Linux and Windows
-jobs and no signing/deploy steps. Use trusted runners and toolchains.
+jobs. The explicitly marked v1.0.0 release push may publish source only when every verification job passes; no signing or installation occurs. Use trusted runners and toolchains.
 
 ## Dependency inventory and audit
 

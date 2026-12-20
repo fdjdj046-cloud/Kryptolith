@@ -5,11 +5,12 @@ use kryptolith_server::{
     backup_quorum, backup_vault_source, initialize_source, protect_existing, provision_source,
     restore_quorum, restore_vault, restore_vault_hardware, router, upgrade, RootSource, Vault,
 };
-use std::{env, fs::File, io::BufReader, net::SocketAddr, path::Path, sync::Arc};
+use rustls_pki_types::{pem::PemObject, CertificateDer, PrivateKeyDer};
+use std::{env, net::SocketAddr, path::Path, sync::Arc};
 use zeroize::Zeroizing;
 
 fn usage() {
-    println!("Kryptolith Server 1.0.0-rc.1 — local TLS development server\n\n  kryptolith-server init <db> <new-kek-file>\n  kryptolith-server add-user <db> <kek-file> <user-id>\n  kryptolith-server rotate-token <db> <kek-file> <user-id>\n  kryptolith-server identity <db> <kek-file>\n  kryptolith-server device-register <db> <kek-file> <subject> <device.kdev>\n  kryptolith-server device-revoke <db> <kek-file> <device-id>\n  kryptolith-server device-list <db> <kek-file>\n  kryptolith-server license-register <db> <kek-file> <license> <trusted-public-key>\n  kryptolith-server license-revoke <db> <kek-file> <license-id>\n  kryptolith-server kms-upgrade <db> <root-key>\n  kryptolith-server kms-admin-add <db> <root-key> <admin-id> <operator|auditor>\n  kryptolith-server kms-admin-rotate-token <db> <root-key> <admin-id>\n  kryptolith-server kms-admin-revoke <db> <root-key> <admin-id>\n  kryptolith-server kms-rotate-local <db> <root-key> <expected-version>\n  kryptolith-server kms-backup <db> <root-key> <new-backup.kbackup>\n  kryptolith-server kms-restore <backup.kbackup> <new-directory>\n  kryptolith-server serve <db> <kek-file> <certificate.pem> <tls-key.pem> <loopback:port>\n\n  kryptolith-server hardware-tpm-id <persistent-handle>\n  kryptolith-server hardware-pkcs11-id <absolute-module> <slot-id> <object-id-hex>\n  kryptolith-server --hardware <trusted-config.json> root-protect <db> <old-raw-root> <new-envelope.kroot>\n  kryptolith-server [--hardware <trusted-config.json>] root-status <db> <root-path>\n  kryptolith-server [--hardware <trusted-config.json>] kms-backup-quorum <db> <root-path> <new-backup> <new-share1> <new-share2>\n  kryptolith-server [--hardware <trusted-config.json>] kms-restore-quorum <backup> <new-directory> <share1> <share2>\n\nFor init, serve, admin, backup and restore, optional prefix --hardware <trusted-config.json> selects the hardware provider explicitly; use .kroot envelope instead of raw root. No fallback. For restore it selects destination provider.\nOnly loopback binding is supported by this experimental version. Keep separate backups of DB and KEK.");
+    println!("Kryptolith Server 1.0.0 — local TLS development server\n\n  kryptolith-server init <db> <new-kek-file>\n  kryptolith-server add-user <db> <kek-file> <user-id>\n  kryptolith-server rotate-token <db> <kek-file> <user-id>\n  kryptolith-server identity <db> <kek-file>\n  kryptolith-server device-register <db> <kek-file> <subject> <device.kdev>\n  kryptolith-server device-revoke <db> <kek-file> <device-id>\n  kryptolith-server device-list <db> <kek-file>\n  kryptolith-server license-register <db> <kek-file> <license> <trusted-public-key>\n  kryptolith-server license-revoke <db> <kek-file> <license-id>\n  kryptolith-server kms-upgrade <db> <root-key>\n  kryptolith-server kms-admin-add <db> <root-key> <admin-id> <operator|auditor>\n  kryptolith-server kms-admin-rotate-token <db> <root-key> <admin-id>\n  kryptolith-server kms-admin-revoke <db> <root-key> <admin-id>\n  kryptolith-server kms-rotate-local <db> <root-key> <expected-version>\n  kryptolith-server kms-backup <db> <root-key> <new-backup.kbackup>\n  kryptolith-server kms-restore <backup.kbackup> <new-directory>\n  kryptolith-server serve <db> <kek-file> <certificate.pem> <tls-key.pem> <loopback:port>\n\n  kryptolith-server hardware-tpm-id <persistent-handle>\n  kryptolith-server hardware-pkcs11-id <absolute-module> <slot-id> <object-id-hex>\n  kryptolith-server --hardware <trusted-config.json> root-protect <db> <old-raw-root> <new-envelope.kroot>\n  kryptolith-server [--hardware <trusted-config.json>] root-status <db> <root-path>\n  kryptolith-server [--hardware <trusted-config.json>] kms-backup-quorum <db> <root-path> <new-backup> <new-share1> <new-share2>\n  kryptolith-server [--hardware <trusted-config.json>] kms-restore-quorum <backup> <new-directory> <share1> <share2>\n\nFor init, serve, admin, backup and restore, optional prefix --hardware <trusted-config.json> selects the hardware provider explicitly; use .kroot envelope instead of raw root. No fallback. For restore it selects destination provider.\nOnly loopback binding is supported by this experimental version. Keep separate backups of DB and KEK.");
 }
 
 #[tokio::main]
@@ -230,15 +231,13 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         Some("serve") if args.len() == 6 => {
             let addr: SocketAddr = args[5].parse()?;
             if !addr.ip().is_loopback() {
-                return Err("Only loopback binding is supported in v1.0 RC1".into());
+                return Err("Only loopback binding is supported in v1.0".into());
             }
-            // v1.0 RC1 intentionally uses classical TLS 1.3; PQ negotiation is not claimed.
+            // v1.0 intentionally uses classical TLS 1.3; PQ negotiation is not claimed.
             #[allow(deprecated)]
             let provider = Arc::new(rustls::crypto::ring::default_provider());
-            let certs = rustls_pemfile::certs(&mut BufReader::new(File::open(&args[3])?))
-                .collect::<Result<Vec<_>, _>>()?;
-            let key = rustls_pemfile::private_key(&mut BufReader::new(File::open(&args[4])?))?
-                .ok_or("Missing TLS private key")?;
+            let certs = CertificateDer::pem_file_iter(&args[3])?.collect::<Result<Vec<_>, _>>()?;
+            let key = PrivateKeyDer::from_pem_file(&args[4])?;
             let tls = rustls::ServerConfig::builder_with_provider(provider)
                 .with_protocol_versions(&[&rustls::version::TLS13])?
                 .with_no_client_auth()

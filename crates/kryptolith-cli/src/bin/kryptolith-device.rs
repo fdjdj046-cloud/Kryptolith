@@ -16,7 +16,7 @@ fn open(provider: &str, locator: &str) -> io::Result<Box<dyn device::DeviceSigne
     device::open_provider(provider, locator, password.as_bytes())
 }
 fn help() {
-    println!("Kryptolith Device 1.0.0-rc.1
+    println!("Kryptolith Device 1.0.0
   keygen <new-device.kdkey>                    # software lab key
   windows-create <kryptolith-name>           # Windows Platform Crypto Provider
   export <provider> <key-locator> <new-device.kdev>
