@@ -1,0 +1,175 @@
+name: Signed binaries v1.0.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/binary-release.yml'
+permissions:
+  contents: read
+concurrency:
+  group: kryptolith-v1.0.0-binaries
+  cancel-in-progress: false
+jobs:
+  build:
+    if: startsWith(github.event.head_commit.message, 'Publish signed binaries v1.0.0:')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux
+          - os: windows-2025
+            platform: windows
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      SOURCE_DATE_EPOCH: "1797724800"
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: v1.0.0
+          path: release-source
+          persist-credentials: false
+      - name: Confirm exact immutable source revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C release-source rev-parse HEAD)" = "79c4c728bdd8084bd8de2c0afe3c11791b00dd2f"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: rustup override set 1.100.1
+      - name: Install Linux runtime and integration prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libdbus-1-3 libfontconfig1 libfreetype6 libx11-6 libxcb1 libp11-kit-dev libssl-dev pkg-config
+      - run: python -m pip install -r release-source/apps/studio-qt/requirements.txt
+      - name: Fetch all locked dependencies
+        working-directory: release-source
+        run: cargo fetch --locked
+      - name: Build twice and package Linux
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          CARGO_TARGET_DIR="$RUNNER_TEMP/a" bash release-source/scripts/build_release.sh --offline
+          CARGO_TARGET_DIR="$RUNNER_TEMP/b" bash release-source/scripts/build_release.sh --offline
+          python scripts/package_signed_release.py --source release-source --first "$RUNNER_TEMP/a/release" --second "$RUNNER_TEMP/b/release" --platform linux --out bundles --guide docs/BINARY_RELEASE_RU.md
+      - name: Build twice and package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CARGO_TARGET_DIR = "$env:RUNNER_TEMP/a"
+          ./release-source/scripts/build_release.ps1 --offline
+          $env:CARGO_TARGET_DIR = "$env:RUNNER_TEMP/b"
+          ./release-source/scripts/build_release.ps1 --offline
+          python scripts/package_signed_release.py --source release-source --first "$env:RUNNER_TEMP/a/release" --second "$env:RUNNER_TEMP/b/release" --platform windows --out bundles --guide docs/BINARY_RELEASE_RU.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify package contents, native programs and Qt startup
+        run: python scripts/check_packaged_release.py bundles
+      - name: Produce external archive checksums
+        shell: bash
+        run: |
+          cd bundles/dist
+          sha256sum Kryptolith-v1.0.0-* > SHA256SUMS-${{ matrix.platform }}-x86_64.txt
+      - name: Sigstore build provenance for every native executable and archive
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: |
+            bundles/dist/*
+            bundles/native/*
+      - name: Retain and verify signature bundle and every signed artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+          PLATFORM: ${{ matrix.platform }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          source = pathlib.Path(os.environ["BUNDLE_PATH"])
+          bundle = pathlib.Path("bundles/dist") / ("Kryptolith-v1.0.0-" + os.environ["PLATFORM"] + "-x86_64.sigstore.jsonl")
+          artifacts = list(pathlib.Path("bundles/dist").iterdir()) + list(pathlib.Path("bundles/native").iterdir())
+          bundle.write_text(json.dumps(json.loads(source.read_text(encoding="utf-8")), separators=(",", ":")) + "\n", encoding="utf-8")
+          repo = os.environ["GITHUB_REPOSITORY"]
+          for artifact in artifacts:
+              subprocess.run(["gh", "attestation", "verify", str(artifact), "--repo", repo,
+                             "--signer-workflow", repo + "/.github/workflows/binary-release.yml",
+                             "--source-digest", os.environ["GITHUB_SHA"], "--bundle", str(bundle)],
+                             check=True)
+              print("PASS verified signed subject:", artifact.name, flush=True)
+          PY
+      - name: Preserve verified packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-${{ matrix.platform }}-x86_64
+          path: bundles/dist/*
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: signed-*-x86_64
+          path: dist
+          merge-multiple: true
+      - name: Verify tag and all four archives before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq .object.sha)" = "79c4c728bdd8084bd8de2c0afe3c11791b00dd2f"
+          test "$(gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
+          cd dist
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 8
+          for p in linux windows; do
+            sha256sum -c "SHA256SUMS-$p-x86_64.txt"
+            ext=tar.gz
+            if [[ "$p" == windows ]]; then ext=zip; fi
+            for role in client server; do
+              f="Kryptolith-v1.0.0-$p-x86_64-$role.$ext"
+              gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
+                --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/binary-release.yml" \
+                --source-digest "$GITHUB_SHA" --bundle "Kryptolith-v1.0.0-$p-x86_64.sigstore.jsonl"
+            done
+          done
+      - name: Attach verified assets to existing release (no tag replacement)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload v1.0.0 dist/* --repo "$GITHUB_REPOSITORY"
+          gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" --json body --jq .body > original-notes.md
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("original-notes.md")
+          old = p.read_text(encoding="utf-8")
+          prior = "Отдельные бинарные дистрибутивы и доверенный пороговый пакет обновления не публикуются: настоящие ключи подписантов не настроены. GitHub предоставляет архивы исходного кода."
+          replacement = """## Подписанные бинарные дистрибутивы
+
+          Готовые Client и Server для Windows x86_64 (ZIP) и Linux x86_64 (tar.gz) прикреплены к этому релизу. Архивы и каждый нативный исполняемый файл/SDK имеют проверенные Sigstore-аттестации происхождения GitHub Actions. Приложены подписанные списки SHA-256 и отдельные JSONL-бандлы аттестаций. Это **не** встроенная Windows Authenticode-подпись и не пороговая подпись Kryptolith Secure Update. Qt-интерфейс требует Python и PySide6.
+
+          **Проверьте архив до запуска:** `gh attestation verify <имя-архива> --repo fdjdj046-cloud/Kryptolith --signer-workflow fdjdj046-cloud/Kryptolith/.github/workflows/binary-release.yml`. В каждом архиве README_RU.md с инструкцией. PE-файлы не имеют сертификата Authenticode. Исходный тег v1.0.0 не изменён."""
+          if prior in old:
+              notes = old.replace(prior, replacement, 1)
+          elif "## Подписанные бинарные дистрибутивы" not in old:
+              notes = old.rstrip() + "\n\n" + replacement + "\n"
+          else:
+              notes = old
+          Path("updated-notes.md").write_text(notes, encoding="utf-8")
+          PY
+          gh release edit v1.0.0 --repo "$GITHUB_REPOSITORY" --notes-file updated-notes.md
