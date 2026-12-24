@@ -6,10 +6,30 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID, ExtendedKeyUsageOID
-from PySide6.QtCore import QProcess, QTimer, Qt
-from PySide6.QtGui import QIcon, QTextCursor
+from PySide6.QtCore import QProcess, QTimer, Qt, QPointF
+from PySide6.QtGui import QIcon, QTextCursor, QPainter, QPen, QColor
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,
-    QLabel,QLineEdit,QPushButton,QFileDialog,QMessageBox,QTextEdit,QSpinBox,QComboBox,QDialog,QDialogButtonBox)
+    QLabel,QLineEdit,QPushButton,QFileDialog,QMessageBox,QTextEdit,QSpinBox,QComboBox,QDialog,QDialogButtonBox,QFrame,QButtonGroup,QStackedWidget,QScrollArea,QAbstractSpinBox)
+from theme import STYLE, apply_palette
+
+def label(text,role=""):
+    w=QLabel(text);w.setTextFormat(Qt.TextFormat.PlainText);w.setObjectName(role);return w
+
+def muted(text):
+    w=label(text,"Muted");w.setWordWrap(True);return w
+
+def button(text,primary=False):
+    b=QPushButton(text);b.setObjectName("Primary" if primary else "");return b
+
+class RoleCombo(QComboBox):
+    def paintEvent(self,event):
+        super().paintEvent(event)
+        p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing);p.setPen(QPen(QColor("#b7c8db"),1.8))
+        x=self.width()-14;y=self.height()/2
+        p.drawLine(QPointF(x-4,y-2),QPointF(x,y+2));p.drawLine(QPointF(x,y+2),QPointF(x+4,y-2));p.end()
+
+def section(text):
+    card=QFrame();card.setObjectName("Card");l=QVBoxLayout(card);l.setContentsMargins(20,18,20,18);l.setSpacing(12);l.addWidget(label(text,"Section"));return card,l
 
 
 def proc_args():
@@ -138,30 +158,97 @@ class Studio(QMainWindow):
     def __init__(self, server):
         super().__init__()
         self.server=server; self.folder=None; self.process=QProcess(self); self.ready=False; self.attempts=0
-        self.setWindowTitle("Kryptolith Server Studio 1.0"); self.resize(800,610)
-        self.setStyleSheet("QWidget{background:#101827;color:#e5edf7;font-size:14px} QLineEdit,QSpinBox,QComboBox,QTextEdit{background:#1b293b;border:1px solid #35485e;border-radius:6px;padding:8px} QPushButton{background:#176e64;border:0;border-radius:7px;padding:10px;font-weight:bold} QPushButton:disabled{background:#263548;color:#8291a3} QLabel#Title{font-size:25px;font-weight:bold;color:#6df0ce}")
-        root=QWidget(); self.setCentralWidget(root); layout=QVBoxLayout(root); layout.setContentsMargins(24,22,24,22); layout.setSpacing(12)
-        title=QLabel("KRYPTOLITH   /   SERVER STUDIO"); title.setObjectName("Title");layout.addWidget(title)
-        layout.addWidget(QLabel("Локальный сервер TLS 1.3 • автоматическая настройка"))
-        row=QHBoxLayout();self.new_btn=QPushButton("Создать хранилище и запустить");self.open_btn=QPushButton("Открыть существующее");row.addWidget(self.new_btn);row.addWidget(self.open_btn);layout.addLayout(row)
-        f=QFormLayout(); self.path=QLineEdit();self.path.setReadOnly(True);self.id=QLineEdit();self.id.setReadOnly(True)
-        self.ca=QLineEdit();self.ca.setReadOnly(True);self.port=QSpinBox();self.port.setRange(1024,65535);self.port.setValue(8443)
-        f.addRow("Каталог",self.path);f.addRow("ID сервера",self.id);f.addRow("CA для клиента",self.ca);f.addRow("Порт localhost",self.port);layout.addLayout(f)
-        row=QHBoxLayout();self.start_btn=QPushButton("Запустить");self.stop_btn=QPushButton("Остановить");self.status=QLabel("Сервер не запущен");row.addWidget(self.start_btn);row.addWidget(self.stop_btn);row.addWidget(self.status,1);layout.addLayout(row)
-        row=QHBoxLayout();self.name=QLineEdit();self.name.setPlaceholderText("Например alice");self.role=QComboBox();self.role.addItems(["user","operator","auditor"]);self.add_btn=QPushButton("Создать токен");self.rotate_btn=QPushButton("Сменить токен");row.addWidget(self.name);row.addWidget(self.role);row.addWidget(self.add_btn);row.addWidget(self.rotate_btn);layout.addLayout(row)
-        self.log=QTextEdit(); self.log.setReadOnly(True); self.log.document().setMaximumBlockCount(300);layout.addWidget(self.log,1)
+        self.health_failed=False
+        apply_palette(QApplication.instance())
+        self.setWindowTitle("Kryptolith Server Studio 1.0.0"); self.resize(1110,760); self.setMinimumSize(820,610)
+        self.setStyleSheet(STYLE)
+        root=QWidget();root.setObjectName("Root");self.setCentralWidget(root)
+        shell=QHBoxLayout(root);shell.setContentsMargins(0,0,0,0);shell.setSpacing(0)
+        sidebar=QFrame();sidebar.setObjectName("Sidebar");sidebar.setFixedWidth(238)
+        left=QVBoxLayout(sidebar);left.setContentsMargins(18,24,18,20);left.setSpacing(12)
+        brand=QHBoxLayout();mark=label("K","BrandMark");mark.setFixedSize(40,40);mark.setAlignment(Qt.AlignmentFlag.AlignCenter);brand.addWidget(mark)
+        brandtext=QVBoxLayout();brandtext.setSpacing(2);brandtext.addWidget(label("Kryptolith","Brand"));brandtext.addWidget(label("Server Studio","Muted"));brand.addLayout(brandtext);left.addLayout(brand)
+        left.addSpacing(24);left.addWidget(label("УПРАВЛЕНИЕ","Eyebrow"))
+        self.nav=QButtonGroup(self);self.nav.setExclusive(True)
+        for i,name in enumerate(("Обзор и запуск","Учётные записи","Журнал событий")):
+            b=QPushButton(name);b.setObjectName("Nav");b.setCheckable(True);self.nav.addButton(b,i);left.addWidget(b)
+        self.nav.button(0).setChecked(True);self.nav.idClicked.connect(self.navigate)
+        left.addStretch()
+        local=QFrame();local.setObjectName("Soft");ll=QVBoxLayout(local);ll.setContentsMargins(12,12,12,12)
+        ll.addWidget(label("СЕТЕВОЙ РЕЖИМ","Eyebrow"));ll.addWidget(label("Loopback","Metric"));ll.addWidget(muted("Доступ только с этого компьютера. TLS 1.3."));left.addWidget(local)
+        left.addWidget(muted("v1.0.0  •  UI refresh"));shell.addWidget(sidebar)
+        content=QWidget();outer=QVBoxLayout(content);outer.setContentsMargins(26,24,26,18);outer.setSpacing(14)
+        header=QHBoxLayout();ht=QVBoxLayout();ht.setSpacing(3)
+        self.heading=label("Обзор и запуск","Title");self.subtitle=muted("Настройте хранилище и запустите локальный сервер.")
+        ht.addWidget(self.heading);ht.addWidget(self.subtitle);header.addLayout(ht,1)
+        self.status=label("Не запущен","Badge");self.status.setProperty("tone","unverified");header.addWidget(self.status,0,Qt.AlignmentFlag.AlignVCenter);outer.addLayout(header)
+        self.stack=QStackedWidget();outer.addWidget(self.stack,1)
+        page,layout=self.page()
+        card,cl=section("Хранилище")
+        cl.addWidget(muted("Создайте отдельное хранилище с TLS-сертификатами и ключами или откройте существующее."))
+        row=QHBoxLayout();self.new_btn=button("Создать и запустить",True);self.open_btn=button("Открыть существующее");row.addWidget(self.new_btn,1);row.addWidget(self.open_btn,1);cl.addLayout(row)
+        f=QFormLayout();f.setHorizontalSpacing(16);f.setVerticalSpacing(10)
+        self.path=QLineEdit();self.path.setReadOnly(True);self.path.setPlaceholderText("Хранилище не выбрано")
+        self.id=QLineEdit();self.id.setReadOnly(True);self.id.setPlaceholderText("После проверки хранилища")
+        self.ca=QLineEdit();self.ca.setReadOnly(True);self.ca.setPlaceholderText("Путь к ca.pem")
+        self.expiry=label("—","Muted")
+        f.addRow(label("Каталог","FieldLabel"),self.path);f.addRow(label("ID сервера","FieldLabel"),self.id)
+        f.addRow(label("CA для клиента","FieldLabel"),self.copy_row(self.ca));f.addRow(label("Сертификат до","FieldLabel"),self.expiry);cl.addLayout(f);layout.addWidget(card)
+        card,cl=section("Подключение")
+        f=QFormLayout();f.setHorizontalSpacing(16);f.setVerticalSpacing(10)
+        self.port=QSpinBox();self.port.setRange(1024,65535);self.port.setValue(8443);self.port.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons);self.port.setMaximumWidth(180);self.port.setToolTip("Порт 1024–65535; изменение только при остановленном сервере")
+        self.address=QLineEdit();self.address.setReadOnly(True)
+        self.port.valueChanged.connect(self.refresh_address);self.refresh_address()
+        f.addRow(label("Порт localhost","FieldLabel"),self.port);f.addRow(label("HTTPS-адрес","FieldLabel"),self.copy_row(self.address));cl.addLayout(f)
+        row=QHBoxLayout();self.start_btn=button("Запустить сервер",True);self.stop_btn=button("Остановить");self.stop_btn.setObjectName("Danger")
+        row.addWidget(self.start_btn,1);row.addWidget(self.stop_btn,1);cl.addLayout(row)
+        cl.addWidget(muted("Перед подключением клиента скопируйте адрес, выберите ca.pem и создайте токен пользователя."))
+        layout.addWidget(card);layout.addStretch();self.stack.addWidget(self.scroll(page))
+        page,layout=self.page();card,cl=section("Выдача и смена токенов")
+        cl.addWidget(muted("Откройте хранилище на странице обзора. Токен показывается один раз и не записывается в журнал."))
+        f=QFormLayout();f.setHorizontalSpacing(16);f.setVerticalSpacing(10)
+        self.name=QLineEdit();self.name.setPlaceholderText("Например alice");self.name.setMaxLength(32)
+        self.role=RoleCombo();self.role.addItems(["user","operator","auditor"])
+        self.role_help=muted("");self.role.currentTextChanged.connect(self.refresh_role);self.refresh_role()
+        f.addRow(label("ID учётной записи","FieldLabel"),self.name);f.addRow(label("Роль","FieldLabel"),self.role)
+        cl.addLayout(f);cl.addWidget(self.role_help)
+        row=QHBoxLayout();self.add_btn=button("Создать токен",True);self.rotate_btn=button("Сменить токен");row.addWidget(self.add_btn,1);row.addWidget(self.rotate_btn,1);cl.addLayout(row)
+        layout.addWidget(card);layout.addStretch();self.stack.addWidget(self.scroll(page))
+        page,layout=self.page();card,cl=section("События текущего сеанса")
+        self.log=QTextEdit();self.log.setReadOnly(True);self.log.document().setMaximumBlockCount(300);self.log.setMinimumHeight(260);self.log.setPlaceholderText("События запуска и проверки TLS появятся здесь.")
+        cl.addWidget(self.log,1);row=QHBoxLayout();clear=button("Очистить экран");clear.clicked.connect(self.log.clear);row.addStretch();row.addWidget(clear);cl.addLayout(row);layout.addWidget(card,1);self.stack.addWidget(self.scroll(page))
+        self.footer=label("Выберите или создайте хранилище, чтобы начать.","Status");self.footer.setWordWrap(True);outer.addWidget(self.footer)
+        shell.addWidget(content,1)
         self.new_btn.clicked.connect(self.create);self.open_btn.clicked.connect(self.open);self.start_btn.clicked.connect(self.start);self.stop_btn.clicked.connect(self.stop)
         self.add_btn.clicked.connect(lambda:self.issue(False));self.rotate_btn.clicked.connect(lambda:self.issue(True))
         self.process.readyReadStandardOutput.connect(self.output);self.process.readyReadStandardError.connect(self.output);self.process.finished.connect(self.finished)
         self.timer=QTimer(self);self.timer.timeout.connect(self.check)
         self.update()
+    def page(self):
+        page=QWidget();page.setObjectName("Page");l=QVBoxLayout(page);l.setContentsMargins(0,0,3,0);l.setSpacing(14);return page,l
+    def scroll(self,page):
+        s=QScrollArea();s.setWidgetResizable(True);s.setWidget(page);s.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff);return s
+    def navigate(self,i):
+        titles=[("Обзор и запуск","Настройте хранилище и запустите локальный сервер."),("Учётные записи","Управление токенами пользователей и администраторов KMS."),("Журнал событий","Диагностика локального сервера в текущем сеансе.")]
+        self.nav.button(i).setChecked(True);self.heading.setText(titles[i][0]);self.subtitle.setText(titles[i][1]);self.stack.setCurrentIndex(i)
+    def copy_row(self,edit):
+        w=QWidget();l=QHBoxLayout(w);l.setContentsMargins(0,0,0,0);l.addWidget(edit,1)
+        b=button("Копировать");b.setEnabled(bool(edit.text()));edit.textChanged.connect(lambda t:b.setEnabled(bool(t)))
+        b.clicked.connect(lambda:(QApplication.clipboard().setText(edit.text()),self.footer.setText("Значение скопировано.")));l.addWidget(b);return w
+    def refresh_address(self):
+        self.address.setText(f"https://127.0.0.1:{self.port.value()}")
+    def refresh_role(self):
+        self.role_help.setText({"user":"Пользователь: операции с Managed-контейнерами.","operator":"KMS operator: операции администрирования KMS.","auditor":"KMS auditor: просмотр доступных данных аудита."}[self.role.currentText()])
+    def state(self,text,tone="unverified"):
+        self.status.setText(text);self.status.setProperty("tone",tone);self.status.style().unpolish(self.status);self.status.style().polish(self.status)
     def note(self,msg):
         self.log.moveCursor(QTextCursor.MoveOperation.End)
-        self.log.insertPlainText(str(msg)+"\n")
-    def fail(self,e): QMessageBox.critical(self,"Ошибка",str(e))
+        self.log.insertPlainText(dt.datetime.now().strftime("%H:%M:%S")+"  "+str(msg)+"\n")
+    def fail(self,e):
+        self.footer.setText("Ошибка операции. Подробнее — в диалоговом окне.");QMessageBox.critical(self,"Ошибка",str(e))
     def load(self,folder):
         identity,expires=validate(self.server,folder);self.folder=folder;self.path.setText(str(folder));self.id.setText(identity);self.ca.setText(str(folder/"ca.pem"))
-        self.note(f"Проверено TLS и состояние vault. Сертификат до {expires}.");self.update()
+        self.expiry.setText(str(expires));self.footer.setText("Хранилище проверено. Готово к запуску.");self.note(f"Проверено TLS и состояние vault. Сертификат до {expires}.");self.update()
     def create(self):
         parent=QFileDialog.getExistingDirectory(self,"Выберите приватный родительский каталог",str(Path.home()))
         if not parent:return
@@ -184,21 +271,23 @@ class Studio(QMainWindow):
             self.process.setProgram(str(self.server));self.process.setArguments(["serve",str(self.folder/"vault.sqlite"),str(self.folder/"vault.key"),str(self.folder/"server.pem"),str(self.folder/"tls.key"),f"127.0.0.1:{self.port.value()}"])
             self.process.start()
             if not self.process.waitForStarted(4000):raise RuntimeError(self.process.errorString())
-            self.attempts=0;self.ready=False;self.status.setText("Проверка TLS…");self.timer.start(250);self.update()
+            self.attempts=0;self.ready=False;self.health_failed=False;self.state("Проверка TLS…","pending");self.timer.start(250);self.update()
         except Exception as e:self.fail(e)
     def check(self):
         self.attempts+=1
         try:
             if self.process.state()==QProcess.ProcessState.Running and health(self.folder,self.port.value()):
-                self.ready=True;self.status.setText("● HTTPS работает");self.note(f"Адрес: https://127.0.0.1:{self.port.value()} • проверка TLS /health: OK");self.timer.stop();return
+                self.ready=True;self.state("HTTPS проверен","verified");self.footer.setText("Сервер готов к подключению клиента.");self.note(f"Адрес: https://127.0.0.1:{self.port.value()} • проверка TLS /health: OK");self.timer.stop();return
         except Exception:pass
         if self.attempts>=12:
-            self.timer.stop();self.status.setText("Не прошла проверка TLS");self.process.kill();self.note("Сервер остановлен: HTTPS-проверка не прошла.")
+            self.timer.stop();self.health_failed=True;self.state("Ошибка TLS","error");self.footer.setText("Проверка HTTPS не прошла. См. журнал событий.");self.process.kill();self.note("Сервер остановлен: HTTPS-проверка не прошла.")
     def output(self):
         for data in (self.process.readAllStandardOutput(),self.process.readAllStandardError()):
             if data:self.note(bytes(data).decode("utf-8",errors="replace").strip())
     def finished(self,*args):
-        self.timer.stop();self.ready=False;self.status.setText("Сервер остановлен");self.update()
+        self.timer.stop();self.ready=False;
+        if not self.health_failed:self.state("Остановлен");self.footer.setText("Сервер остановлен.")
+        self.update()
     def stop(self):
         if self.process.state()==QProcess.ProcessState.NotRunning:return
         if QMessageBox.question(self,"Остановить сервер","Убедитесь, что клиенты закончили все операции. Остановить?")!=QMessageBox.StandardButton.Yes:return
@@ -211,8 +300,8 @@ class Studio(QMainWindow):
         if rotate and QMessageBox.question(self,"Сменить токен","Старый токен перестанет работать. Продолжить?")!=QMessageBox.StandardButton.Yes:return
         try:
             secret=token(self.server,self.folder,self.name.text().strip(),self.role.currentText(),rotate)
-            dlg=QDialog(self);dlg.setWindowTitle("Новый токен — сохраните один раз");l=QVBoxLayout(dlg);l.addWidget(QLabel("Сохраните токен в защищённом месте. Он не записывается в журнал."));field=QLineEdit(secret);field.setReadOnly(True);l.addWidget(field)
-            copy=QPushButton("Копировать токен");copy.clicked.connect(lambda:QApplication.clipboard().setText(field.text()));l.addWidget(copy);close=QDialogButtonBox(QDialogButtonBox.StandardButton.Close);close.rejected.connect(dlg.reject);l.addWidget(close);dlg.exec();field.clear()
+            dlg=QDialog(self);dlg.setWindowTitle("Новый токен — сохраните один раз");dlg.setMinimumWidth(580);l=QVBoxLayout(dlg);l.setContentsMargins(24,24,24,24);l.addWidget(label("Токен создан","Title"));l.addWidget(muted("Сохраните токен в защищённом месте. Он не записывается в журнал. Буфер обмена не защищён."));field=QLineEdit(secret);field.setReadOnly(True);l.addWidget(field)
+            copy=button("Копировать токен",True);copy.clicked.connect(lambda:QApplication.clipboard().setText(field.text()));l.addWidget(copy);close=QDialogButtonBox(QDialogButtonBox.StandardButton.Close);close.rejected.connect(dlg.reject);l.addWidget(close);dlg.exec();field.clear()
             self.note("Токен выдан для "+self.name.text())
         except Exception as e:self.fail(e)
     def closeEvent(self,event):

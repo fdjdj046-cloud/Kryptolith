@@ -118,36 +118,38 @@ class Studio(QMainWindow):
         self.bridge=bridge;self.job=None;self.job_name="";self.job_operation=0
         apply_palette(QApplication.instance())
         self.setWindowTitle("Kryptolith Studio 1.0.0")
-        self.resize(1120,790);self.setMinimumSize(940,720)
+        self.resize(1180,800);self.setMinimumSize(870,620)
         self.setStyleSheet(STYLE)
         root=QWidget();root.setObjectName("Root");self.setCentralWidget(root)
         shell=QHBoxLayout(root);shell.setContentsMargins(0,0,0,0);shell.setSpacing(0)
-        sidebar=QFrame();sidebar.setObjectName("Sidebar");sidebar.setFixedWidth(220)
+        sidebar=QFrame();sidebar.setObjectName("Sidebar");sidebar.setFixedWidth(238)
         left=QVBoxLayout(sidebar);left.setContentsMargins(18,24,18,20);left.setSpacing(12)
         brand=QHBoxLayout();brand.setSpacing(10)
         mark=label("K","BrandMark");mark.setFixedSize(40,40);mark.setAlignment(Qt.AlignmentFlag.AlignCenter)
         brand.addWidget(mark)
-        brandtext=QVBoxLayout();brandtext.setSpacing(1);brandtext.addWidget(label("KRYPTOLITH","Brand"));brandtext.addWidget(label("Studio  /  v1.0.0","Muted"));brand.addLayout(brandtext)
+        brandtext=QVBoxLayout();brandtext.setSpacing(1);brandtext.addWidget(label("Kryptolith","Brand"));brandtext.addWidget(label("Client Studio","Muted"));brand.addLayout(brandtext)
         left.addLayout(brand)
         left.addSpacing(24)
+        left.addWidget(label("РАБОЧАЯ ОБЛАСТЬ","Eyebrow"))
         self.nav=QButtonGroup(self);self.nav.setExclusive(True)
-        for i,name in enumerate(("Файлы","Сервер","Управление доступом","Подпись и лицензии","Устройства")):
-            item=QPushButton(name);item.setObjectName("Nav");item.setCheckable(True)
+        for i,name in enumerate(("Файлы","Подключение","Управление доступом","Подпись и лицензии","Устройства")):
+            item=QPushButton(name);item.setObjectName("Nav");item.setCheckable(True);item.setShortcut(f"Alt+{i+1}");item.setToolTip(f"{name} · Alt+{i+1}")
             self.nav.addButton(item,i);left.addWidget(item)
         self.nav.button(0).setChecked(True);self.nav.idClicked.connect(self.navigate)
         left.addStretch()
         local=QFrame();local.setObjectName("Soft");local_layout=QVBoxLayout(local);local_layout.setContentsMargins(12,12,12,12);local_layout.setSpacing(6)
-        local_layout.addWidget(label("ЛАБОРАТОРИЯ","FieldLabel"))
+        local_layout.addWidget(label("РЕЖИМ РАБОТЫ","Eyebrow"))
+        self.mode_label=label("Offline","Metric");local_layout.addWidget(self.mode_label)
         local_layout.addWidget(muted("Локальная обработка файлов. Сервер: только localhost."))
         left.addWidget(local)
-        left.addWidget(muted("Экспериментальная сборка"))
+        left.addWidget(muted("v1.0.0  •  UI refresh"))
         shell.addWidget(sidebar)
         content=QWidget();outer=QVBoxLayout(content);outer.setContentsMargins(26,24,26,18);outer.setSpacing(13)
         heading=QHBoxLayout()
         heading_text=QVBoxLayout();heading_text.setSpacing(3)
         self.heading=label("Файлы","Title");self.subtitle=muted("Шифрование и восстановление отдельных файлов")
         heading_text.addWidget(self.heading);heading_text.addWidget(self.subtitle)
-        heading.addLayout(heading_text,1);self.server_badge=label("Сервер не проверен","Badge");self.server_badge.setProperty("tone","unverified")
+        heading.addLayout(heading_text,1);self.server_badge=label("Сервер не проверен","Badge");self.server_badge.setProperty("tone","unverified");self.server_badge.setToolTip("Последняя проверка подключения в текущем сеансе; не непрерывный мониторинг")
         heading.addWidget(self.server_badge,0,Qt.AlignmentFlag.AlignVCenter)
         outer.addLayout(heading)
         self.stack=QStackedWidget()
@@ -161,7 +163,7 @@ class Studio(QMainWindow):
             self.stack.addWidget(scroll)
         outer.addWidget(self.stack,1)
         self.status=label("Готов к работе","Status")
-        self.status.setWordWrap(True);self.status.setMinimumHeight(40)
+        self.status.setWordWrap(True);self.status.setMinimumHeight(44);self.status.setAccessibleName("Результат операции")
         self.progress=QProgressBar();self.progress.setRange(0,0);self.progress.hide()
         outer.addWidget(self.progress);outer.addWidget(self.status)
         shell.addWidget(content,1)
@@ -173,20 +175,21 @@ class Studio(QMainWindow):
 
     def build_files(self):
         page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,3,0);layout.setSpacing(14)
-        panel,card=section("Операция")
+        panel,card=section("Настройка операции")
         mode, self.file_mode=segment(["Offline  ·  Пароль","Managed  ·  Сервер"],lambda _:self.update_file_mode())
         action,self.file_action=segment(["Шифровать","Расшифровать"],lambda _:self.update_file_mode())
         card.addWidget(label("Режим защиты","FieldLabel"));card.addWidget(mode)
-        card.addWidget(action)
+        card.addWidget(label("Действие","FieldLabel"));card.addWidget(action)
         self.file_context=muted("")
         card.addWidget(self.file_context)
         form=form_layout()
         self.source=field("Выберите исходный файл")
         self.output=field("Новый файл — без перезаписи")
         self.source.setObjectName("sourcePath");self.output.setObjectName("outputPath")
+        self.source.setToolTip("Выберите отдельный файл. Исходник не изменяется.");self.output.setToolTip("Укажите новый путь. Существующий файл не будет перезаписан.")
         row_field(form,"Исходный файл",picker(self.source,self.browse_source))
         row_field(form,"Сохранить как",picker(self.output,lambda:self.choose_output()))
-        self.file_secret=field("Введите пароль",secret=True);self.file_secret.setObjectName("fileSecret")
+        self.file_secret=field("Введите пароль",secret=True);self.file_secret.setObjectName("fileSecret");self.file_secret.setToolTip("Пароль или пользовательский токен; очищается после отправки операции")
         self.file_secret_label=label("Пароль","FieldLabel");self.file_secret_label.setBuddy(self.file_secret)
         form.addRow(self.file_secret_label,self.file_secret)
         self.confirm_secret=field("Повторите пароль",secret=True);self.confirm_label=label("Повтор пароля","FieldLabel")
@@ -203,11 +206,11 @@ class Studio(QMainWindow):
         self.history.horizontalHeader().setSectionResizeMode(0,QHeaderView.ResizeMode.ResizeToContents)
         self.history.horizontalHeader().setSectionResizeMode(1,QHeaderView.ResizeMode.Stretch)
         self.history.horizontalHeader().setSectionResizeMode(2,QHeaderView.ResizeMode.ResizeToContents)
-        self.history.verticalHeader().hide();self.history.setShowGrid(False)
+        self.history.verticalHeader().hide();self.history.setShowGrid(False);self.history.setAlternatingRowColors(True)
         self.history.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.history.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        self.history.setFixedHeight(110);self.history.hide()
-        self.history_empty=muted("Нет операций в текущем сеансе.")
+        self.history.setFixedHeight(150);self.history.hide()
+        self.history_empty=muted("Завершённые операции появятся здесь. Пароли и токены не отображаются.")
         h.addWidget(self.history_empty);h.addWidget(self.history);layout.addWidget(hist)
         layout.addStretch();return page
 
@@ -225,7 +228,7 @@ class Studio(QMainWindow):
         card.addLayout(form)
         self.server_id=label("Не проверен","Muted"); self.server_id.setWordWrap(True);self.server_id.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         card.addWidget(self.server_id)
-        check=button("Проверить подключение",primary=True);check.clicked.connect(self.check_server);card.addWidget(check)
+        check=button("Проверить подключение",primary=True);check.clicked.connect(self.check_server);actions=QHBoxLayout();actions.addStretch();actions.addWidget(check);card.addLayout(actions)
         card.addWidget(muted("Адрес и путь к сертификату действуют в текущем сеансе. Токен не сохраняется."))
         self.server_url.textChanged.connect(self.invalidate_server);self.ca_path.textChanged.connect(self.invalidate_server)
         layout.addWidget(panel)
@@ -466,15 +469,16 @@ class Studio(QMainWindow):
 
     def navigate(self,index):
         headings=(("Файлы","Шифрование и восстановление отдельных файлов"),
-                  ("Сервер","Проверка подключения и доверенного профиля"),
+                  ("Подключение","Проверка подключения и доверенного профиля"),
                   ("Управление доступом","Выдача и отзыв разрешений на Managed-контейнер"),
                   ("Подпись и лицензии","Контроль целостности и лицензирование приложений"),
                   ("Устройства","Ключи устройств и привязанные лицензии"))
-        self.heading.setText(headings[index][0]);self.subtitle.setText(headings[index][1]);self.stack.setCurrentIndex(index)
+        self.nav.button(index).setChecked(True);self.heading.setText(headings[index][0]);self.subtitle.setText(headings[index][1]);self.stack.setCurrentIndex(index)
         for edit in (self.file_secret,self.confirm_secret,self.server_secret,self.access_secret,self.signing_secret,self.signing_confirm,self.device_secret,self.device_confirm,self.device_token):edit.clear()
 
     def update_file_mode(self):
         managed=self.file_mode.checkedId()==1;encrypt=self.file_action.checkedId()==0
+        self.mode_label.setText("Managed" if managed else "Offline")
         self.file_context.setText("Ключ файла выдаётся доверенным локальным сервером." if managed else "Данные обрабатываются локально, подключение не требуется.")
         self.file_secret_label.setText("Токен пользователя" if managed else "Пароль")
         self.file_secret.setPlaceholderText("64 hex-символа" if managed else "Введите пароль")
@@ -514,7 +518,7 @@ class Studio(QMainWindow):
         return {"server_url": self.server_url.text().strip(),"ca_path":self.ca_path.text()}
     def profile_valid(self)->bool:
         if not self.server_url.text().strip() or not self.ca_path.text():
-            self.message("Укажите адрес и сертификат CA на странице «Сервер».","error")
+            self.message("Укажите адрес и сертификат CA на странице «Подключение».","error")
             return False
         return True
     def message(self,text:str,tone="normal"):
@@ -566,7 +570,7 @@ class Studio(QMainWindow):
             if "token" in params:wipe(params["token"])
             return
         self.job_name=name;self.job_operation=operation
-        self.stack.setEnabled(False);self.progress.show();self.message("Операция выполняется… Не закрывайте приложение.")
+        self.stack.setEnabled(False);self.progress.show();self.message(name+" · выполняется… Не закрывайте приложение.","pending")
         self.job=Job(self.bridge,operation,credential,params,self)
         self.job.completed.connect(self.finished_job)
         self.job.finished.connect(self.cleanup_job)
@@ -584,7 +588,7 @@ class Studio(QMainWindow):
                 if self.job_operation in (16,24):text+=" · требуется регистрация"
             if result.id_kind==4:text+=" · ID устройства: "+result.identifier
             if self.job_operation==8:
-                self.server_badge.setText("Проверен · TLS 1.3")
+                self.server_badge.setText("TLS 1.3 проверен")
                 self.server_badge.setProperty("tone","verified");self.server_badge.style().unpolish(self.server_badge);self.server_badge.style().polish(self.server_badge)
                 self.server_id.setText("ID сервера: "+result.identifier)
                 text="Подключение и токен проверены."
@@ -600,6 +604,7 @@ class Studio(QMainWindow):
         self.history.insertRow(0)
         for i,value in enumerate((datetime.now().strftime("%H:%M:%S"),self.job_name,status)):
             item=QTableWidgetItem(value);self.history.setItem(0,i,item)
+            if i==2:item.setForeground(QColor({"Успешно":"#63dec0","Pending":"#f5d69c","Ошибка":"#ffc2bc"}[status]))
         while self.history.rowCount()>20:self.history.removeRow(self.history.rowCount()-1)
 
     def cleanup_job(self):
